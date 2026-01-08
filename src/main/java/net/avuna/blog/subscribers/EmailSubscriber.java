@@ -1,4 +1,4 @@
-package net.avuna.blog.features.subscribers;
+package net.avuna.blog.subscribers;
 
 import lombok.RequiredArgsConstructor;
 import net.avuna.blog.BlogPostDTO;
@@ -15,7 +15,6 @@ public class EmailSubscriber implements BlogPostSubscriber {
 
     @Override
     public void post(BlogPostDTO post) {
-        System.out.println("Attempting to send mass emails");
         Context context = new Context();
         final String UNSUBSCRIBE_URL = emailHandler.getDomain() + "unsubscribe?email=";
         final String POST_URL = emailHandler.getDomain() + "blog/" + post.getSlug();
@@ -23,10 +22,5 @@ public class EmailSubscriber implements BlogPostSubscriber {
         context.setVariable("blogUrl", POST_URL);
         context.setVariable("unsubscribeUrl", UNSUBSCRIBE_URL);
         emailHandler.massSendEmail("test", "/email/blog_post_email", context);
-    }
-
-    @Override
-    public boolean isEnabled() {
-        return true;
     }
 }

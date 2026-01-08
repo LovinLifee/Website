@@ -1,10 +1,232 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} ?: 'Home'">Home Page</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #0b0f14;
+            --panel: #0f172a;
+            --panel-2: #111827;
+            --text: #e5e7eb;
+            --muted: #9ca3af;
+            --brand: #22c55e;
+            --border: #1f2937;
+            --link: #93c5fd;
+
+            /* Pastel accent palette (RGB tuples for easy alpha backgrounds) */
+            --chip1: 125, 211, 252;  /* sky-300 */
+            --chip2: 147, 197, 253;  /* blue-300 */
+            --chip3: 165, 180, 252;  /* indigo-300 */
+            --chip4: 196, 181, 253;  /* violet-300 */
+            --chip5: 240, 171, 252;  /* fuchsia-300 */
+            --chip6: 253, 164, 175;  /* rose-300 */
+            --chip7: 253, 186, 116;  /* orange-300 */
+            --chip8: 252, 211, 77;   /* amber-300 */
+            --chip9: 190, 242, 100;  /* lime-300 */
+            --chip10: 110, 231, 183; /* emerald-300 */
+        }
+        body {
+            font-family: "Fira Mono", monospace;
+            font-weight: 400;
+            font-style: normal;
+            line-height: 1.6;
+            background: var(--bg);
+            color: var(--text);
+        }
+        a { color: var(--link); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        .content-wrapper { max-width: 1400px; margin: 2rem auto; padding: 0 20px; min-height: 60vh; }
+        .hero h1 { font-size: 2rem; margin-bottom: 0.25rem; }
+        .subtitle { color: var(--muted); margin-bottom: 1.25rem; }
+        .all-link { margin-top: 1.25rem; }
+        .tags-bar { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; margin: 0 0 1rem 0; }
+        .tags-label { color: var(--muted); margin-right: .25rem; }
+
+        /* Terminal Table Styles */
+        .terminal-table {
+            font-family: "Fira Mono", monospace;
+            font-weight: 400;
+            font-style: normal;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: grid;
+            grid-template-columns: max-content max-content 1fr max-content;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--panel-2);
+            border-bottom: 1px solid var(--border);
+            font-weight: bold;
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+
+        .table-row {
+            display: grid;
+            grid-template-columns: max-content max-content 1fr max-content;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .table-row:hover {
+            background: var(--panel-2);
+        }
+
+        .table-row:last-child {
+            border-bottom: none;
+        }
+
+        .col-num {
+            color: var(--muted);
+            text-align: left;
+        }
+
+        .col-title {
+            color: var(--link);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .table-row:hover .col-title {
+            text-decoration: underline;
+        }
+
+        .col-desc {
+            color: #9ca3af;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .col-tags {
+            font-size: 0.85rem;
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .tag-chip-display {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            line-height: 1.2;
+            border: 1px solid var(--chip-br);
+            background: var(--chip-bg);
+            color: var(--chip-fg);
+            white-space: nowrap;
+        }
+
+        /* 10-color cycle matching the filter tags */
+        .tag-chip-display:nth-of-type(10n+1) { --chip-fg: rgb(var(--chip1)); --chip-bg: rgba(var(--chip1), .12); --chip-br: rgba(var(--chip1), .38); }
+        .tag-chip-display:nth-of-type(10n+2) { --chip-fg: rgb(var(--chip2)); --chip-bg: rgba(var(--chip2), .12); --chip-br: rgba(var(--chip2), .38); }
+        .tag-chip-display:nth-of-type(10n+3) { --chip-fg: rgb(var(--chip3)); --chip-bg: rgba(var(--chip3), .12); --chip-br: rgba(var(--chip3), .38); }
+        .tag-chip-display:nth-of-type(10n+4) { --chip-fg: rgb(var(--chip4)); --chip-bg: rgba(var(--chip4), .12); --chip-br: rgba(var(--chip4), .38); }
+        .tag-chip-display:nth-of-type(10n+5) { --chip-fg: rgb(var(--chip5)); --chip-bg: rgba(var(--chip5), .12); --chip-br: rgba(var(--chip5), .38); }
+        .tag-chip-display:nth-of-type(10n+6) { --chip-fg: rgb(var(--chip6)); --chip-bg: rgba(var(--chip6), .12); --chip-br: rgba(var(--chip6), .38); }
+        .tag-chip-display:nth-of-type(10n+7) { --chip-fg: rgb(var(--chip7)); --chip-bg: rgba(var(--chip7), .12); --chip-br: rgba(var(--chip7), .38); }
+        .tag-chip-display:nth-of-type(10n+8) { --chip-fg: rgb(var(--chip8)); --chip-bg: rgba(var(--chip8), .12); --chip-br: rgba(var(--chip8), .38); }
+        .tag-chip-display:nth-of-type(10n+9) { --chip-fg: rgb(var(--chip9)); --chip-bg: rgba(var(--chip9), .12); --chip-br: rgba(var(--chip9), .38); }
+        .tag-chip-display:nth-of-type(10n+10) { --chip-fg: rgb(var(--chip10)); --chip-bg: rgba(var(--chip10), .12); --chip-br: rgba(var(--chip10), .38); }
+
+        .col-link a {
+            color: #3b82f6;
+            text-decoration: none;
+        }
+
+        .col-link a:hover {
+            text-decoration: underline;
+        }
+
+        .muted-text {
+            color: #4b5563;
+        }
+
+        @media (max-width: 1200px) {
+            .table-header, .table-row {
+                gap: 0.75rem;
+                font-size: 0.85rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .terminal-table {
+                overflow-x: auto;
+            }
+            .table-header, .table-row {
+                min-width: 800px;
+            }
+        }
+    </style>
 </head>
 <body>
-$END$
+
+<!-- Include Header Fragment -->
+<div th:replace="~{fragments/header :: header}"></div>
+
+<!-- Main Content -->
+<main class="content-wrapper">
+    <div class="hero">
+        <h1>Latest blog posts</h1>
+        <p class="subtitle">Showing the most recent posts. Adjust count with <code>?limit=10</code>.</p>
+    </div>
+
+    <!-- Tag filter bar -->
+    <div class="tags-bar" th:if="${allTags != null and #lists.size(allTags) > 0}">
+        <span class="tags-label">Tags:</span>
+        <a th:href="@{'/'}" class="tag-chip"
+           th:classappend="${(selectedTag == null or #strings.isEmpty(selectedTag)) ? ' active' : ''}">All</a>
+        <a class="tag-chip"
+           th:each="t : ${allTags}"
+           th:text="${t}"
+           th:href="@{'/'(tag=${t})}"
+           th:classappend="|${(selectedTag != null and #strings.equalsIgnoreCase(selectedTag, t)) ? 'active' : ''}|">tag</a>
+    </div>
+
+    <div class="terminal-table" th:if="${posts} != null">
+        <div class="table-header">
+            <div class="col-num">#</div>
+            <div class="col-title">TITLE</div>
+            <div class="col-desc">DESCRIPTION</div>
+            <div class="col-tags">TAGS</div>
+        </div>
+        <a class="table-row" th:each="post, iterStat : ${posts}" th:href="@{'/blog/' + ${post.slug}}">
+            <div class="col-num" th:text="${iterStat.count}">1</div>
+            <div class="col-title" th:text="${post.title}">Post title</div>
+            <div class="col-desc" th:text="${post.description}">Description goes here</div>
+            <div class="col-tags">
+                <span th:if="${post.tags != null and #lists.size(post.tags) > 0}">
+                    <span class="tag-chip-display" th:each="t : ${post.tags}" th:text="${t}">tag</span>
+                </span>
+                <span th:unless="${post.tags != null and #lists.size(post.tags) > 0}" class="muted-text">—</span>
+            </div>
+        </a>
+    </div>
+
+    <div class="all-link">
+        <a href="/blog">View all posts →</a>
+    </div>
+</main>
+
+<!-- Include Footer Fragment -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
 </body>
 </html>

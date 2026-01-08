@@ -1,12 +1,9 @@
 package net.avuna.email;
 
 import jakarta.annotation.PreDestroy;
-import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import lombok.SneakyThrows;
-import net.avuna.blog.BlogPostDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,7 +11,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Service;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 
@@ -24,7 +20,7 @@ import java.util.concurrent.Semaphore;
 
 @Component
 @RequiredArgsConstructor(onConstructor_ = @Autowired)
-public class EmailService {
+public class EmailHandler {
 
     private final EmailRepository emailRepository;
     private final JavaMailSenderImpl sender;

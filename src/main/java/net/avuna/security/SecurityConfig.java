@@ -1,6 +1,5 @@
-package net.avuna;
+package net.avuna.security;
 
-import net.avuna.security.JwtAuthFilter;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

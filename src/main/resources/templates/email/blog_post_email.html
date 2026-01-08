@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Blog Post</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #0a0a0a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
+<table role="presentation" style="width: 100%; border-collapse: collapse;">
+    <tr>
+        <td align="center" style="padding: 40px 20px;">
+            <table role="presentation" style="max-width: 600px; width: 100%; border-collapse: collapse; background-color: #1a1a1a; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);">
+
+                <!-- Header -->
+                <tr>
+                    <td style="padding: 40px 40px 30px; text-align: center; border-bottom: 1px solid #2a2a2a;">
+                        <h1 style="margin: 0; color: #ffffff; font-size: 24px; font-weight: 600;" th:text="${blogTitle}">
+                            Latest Insights: Building Scalable Applications
+                        </h1>
+                    </td>
+                </tr>
+
+                <!-- Featured Image (Optional) -->
+                <tr th:if="${featuredImage}">
+                    <td style="padding: 0;">
+                        <img th:src="${featuredImage}" alt="Blog post featured image" style="width: 100%; height: auto; display: block;">
+                    </td>
+                </tr>
+
+                <!-- Content -->
+                <tr>
+                    <td style="padding: 40px;">
+                        <!-- Meta Info -->
+                        <div style="margin-bottom: 20px;">
+                            <span style="color: #888888; font-size: 14px;" th:text="${publishDate}">January 4, 2026</span>
+                            <span style="color: #555555; margin: 0 8px;">•</span>
+                            <span style="color: #888888; font-size: 14px;" th:text="${readTime}">5 min read</span>
+                        </div>
+
+                        <!-- Excerpt -->
+                        <p style="margin: 0 0 24px; color: #cccccc; font-size: 16px; line-height: 1.6;" th:text="${excerpt}">
+                            Discover the latest techniques and best practices for building applications that scale. In this post, we explore architectural patterns, performance optimization strategies, and real-world examples from production systems.
+                        </p>
+
+                        <!-- CTA Button -->
+                        <table role="presentation" style="margin: 30px 0 0;">
+                            <tr>
+                                <td style="border-radius: 6px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                    <a th:href="${blogUrl}" style="display: inline-block; padding: 14px 32px; color: #ffffff; text-decoration: none; font-size: 16px; font-weight: 600; border-radius: 6px;">
+                                        Read More →
+                                    </a>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- Footer -->
+                <tr>
+                    <td style="padding: 30px 40px; background-color: #151515; border-top: 1px solid #2a2a2a;">
+                        <p style="margin: 0 0 12px; color: #666666; font-size: 14px; line-height: 1.5;">
+                            You're receiving this because you subscribed to our blog updates.
+                        </p>
+                        <p style="margin: 0; color: #666666; font-size: 12px;">
+                            <a th:href="${unsubscribeUrl}" style="color: #888888; text-decoration: underline;">Unsubscribe</a>
+                        </p>
+                    </td>
+                </tr>
+
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

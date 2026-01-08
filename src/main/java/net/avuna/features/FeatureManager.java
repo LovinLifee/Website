@@ -1,20 +1,24 @@
-package net.avuna.blog.features;
+package net.avuna.features;
 
-import io.avaje.config.Config;
-import io.avaje.config.Configuration;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+
+import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor(onConstructor_ = @Autowired)
 public class FeatureManager {
 
-    private final Configuration config = Config.forPath("test.toml");
+    private final FeatureProperties featureProperties;
 
     public boolean isFeatureEnabled(Class<? extends Feature> featureClass) {
-        final String featureConfigKey = "features." + featureClass.getSimpleName().toLowerCase();
-        System.out.println(featureConfigKey);
-        return config.enabled(featureConfigKey, false);
+        return Optional.ofNullable(featureProperties
+                .getEnabled()
+                .getOrDefault(featureClass.getCanonicalName(), false)).orElseThrow(IllegalAccessError::new);
+    }
+
+    public boolean isFeatureEnabled(Feature feature) {
+        return isFeatureEnabled(feature.getClass());
     }
 }

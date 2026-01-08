@@ -1,19 +1,20 @@
-package net.avuna.blog.features.subscribers;
+package net.avuna.blog.subscribers;
 
 import lombok.RequiredArgsConstructor;
 import net.avuna.blog.BlogPostDTO;
+import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.lang.annotation.Annotation;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 
+@Component
 @RequiredArgsConstructor
 public class DiscordSubscriber implements BlogPostSubscriber {
-
-    private final String discordWebHookURL;
 
     private static final HttpClient client = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
@@ -58,7 +59,7 @@ public class DiscordSubscriber implements BlogPostSubscriber {
                 }
                 """;
 
-        HttpRequest request = HttpRequest.newBuilder()
+        /*HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(discordWebHookURL))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(jsonPayload))
@@ -69,11 +70,6 @@ public class DiscordSubscriber implements BlogPostSubscriber {
             response = client.send(request, HttpResponse.BodyHandlers.ofString());
         } catch (IOException | InterruptedException e) {
             e.printStackTrace();
-        }
-    }
-
-    @Override
-    public boolean isEnabled() {
-        return false;
+        }*/
     }
 }

@@ -1,4 +1,4 @@
-package net.avuna.blog.features;
+package net.avuna.features;
 
 public interface Feature {
 

@@ -1,5 +1,5 @@
 package net.avuna.blog;
 
-public enum ContentFormat {
+public enum BlogContentFormat {
     MARKDOWN, HTML
 }

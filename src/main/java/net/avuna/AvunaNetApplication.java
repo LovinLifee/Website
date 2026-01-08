@@ -9,5 +9,4 @@ public class AvunaNetApplication {
     public static void main(String[] args) {
         SpringApplication.run(AvunaNetApplication.class, args);
     }
-
 }

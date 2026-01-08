@@ -1,6 +1,6 @@
-package net.avuna.blog.features.subscribers;
+package net.avuna.blog.subscribers;
 
-import net.avuna.blog.features.Feature;
+import net.avuna.features.Feature;
 import net.avuna.blog.BlogPostDTO;
 
 public interface BlogPostSubscriber extends Feature {

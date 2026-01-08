@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: AvunaNet
+    domain: http://127.0.0.1:8080/
+
+  datasource:
+    url: jdbc:sqlite:./data/database.db
+    driver-class-name: org.sqlite.JDBC
+
+  sql:
+    init:
+      mode: always
+
+  jpa:
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      ddl-auto: update #remove this in production, it updates schema on insertion
+
+  mail:
+    host: smtp.domain.com
+    port: 465
+    protocol: smtp
+    default-encoding: UTF-8
+    username: ${EMAIL_USERNAME}
+    password: ${EMAIL_PASSWORD}
+    properties.mail.smtp:
+      host: smtp.domain.com
+      auth: true
+      starttls.enable: true
+      pool: true
+      pool.timeout: 60000
+      pool.size: 1
+      ssl:
+        enable: true
+        trust: smtp.domain.com
+
+app:
+  admin:
+    username: ${SITE_USERNAME}
+    password: ${SITE_PASSWORD}
+  jwt:
+    # base64 for HS256 signing key; change in production
+    secret: ${JWT_SECRET_BASE64}
+    # 7 days in ms
+    expiration.ms: 604800000
+
+  features.enabled:
+    net.avuna.blog.subscribers.EmailSubscriber: true
+    net.avuna.blog.subscribers.DiscordSubscriber: false
+
