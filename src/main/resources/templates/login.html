@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} ?: 'Login'">Login</title>
+    <style>
+        :root { --bg:#0b0f14; --panel:#0f172a; --panel-2:#111827; --text:#e5e7eb; --muted:#9ca3af; --brand:#22c55e; --border:#1f2937; --link:#93c5fd; }
+        body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+        a { color: var(--link); }
+        .content-wrapper { max-width: 420px; margin: 3rem auto; padding: 0 20px; }
+        .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; }
+        label { display:block; margin-bottom:.25rem; color: var(--muted); }
+        input[type="text"], input[type="password"] { width:100%; padding:.6rem .7rem; border-radius:8px; border:1px solid var(--border); background: var(--panel-2); color: var(--text); }
+        .control { margin-bottom: .75rem; }
+        .btn { width:100%; background: var(--brand); color:#06240f; font-weight:700; border:none; border-radius:8px; padding:.6rem .9rem; cursor:pointer; }
+        .error { color: #fca5a5; margin-top:.5rem; display:none; }
+        .hint { color: var(--muted); font-size: .9rem; margin-top:.5rem; }
+    </style>
+    <script>
+        async function submitLogin(event) {
+            event.preventDefault();
+            const form = event.target;
+            const data = new URLSearchParams();
+            data.append('username', form.username.value);
+            data.append('password', form.password.value);
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: data.toString(),
+                credentials: 'same-origin'
+            });
+            if (res.ok) {
+                const next = new URLSearchParams(window.location.search).get('next') || '/';
+                window.location.href = next;
+            } else {
+                document.getElementById('error').style.display = 'block';
+            }
+        }
+    </script>
+    </head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main class="content-wrapper">
+    <div class="card">
+        <h1 style="margin-bottom:.75rem;">Sign in</h1>
+        <form onsubmit="submitLogin(event)">
+            <div class="control">
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text" placeholder="admin" required />
+            </div>
+            <div class="control">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" placeholder="admin" required />
+            </div>
+            <button class="btn" type="submit">Login</button>
+            <div id="error" class="error">Invalid credentials</div>
+            <div class="hint">Default credentials: admin / admin</div>
+        </form>
+    </div>
+    <p class="hint" style="text-align:center; margin-top:1rem;" sec:authorize="isAuthenticated()">You are already signed in.</p>
+    <p class="hint" style="text-align:center; margin-top:1rem;">After login, the session token is stored in an HttpOnly cookie and expires in 7 days.</p>
+    
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} ?: 'New Post'">New Post</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css">
+    <style>
+        :root { --bg:#0b0f14; --panel:#0f172a; --panel-2:#111827; --text:#e5e7eb; --muted:#9ca3af; --brand:#22c55e; --border:#1f2937; --link:#93c5fd; }
+        body { background: var(--bg); color: var(--text); }
+        a { color: var(--link); }
+        .content-wrapper { max-width: 1000px; margin: 2rem auto; padding: 0 20px; }
+        .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; }
+        .row { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+        label { display:block; margin-bottom:.25rem; color: var(--muted); }
+        input[type="text"], textarea { width:100%; padding:.6rem .7rem; border-radius:8px; border:1px solid var(--border); background: var(--panel-2); color: var(--text); }
+        .control { margin-bottom: .75rem; }
+        .btns { display:flex; gap:.6rem; align-items:center; }
+        .btn { background: var(--brand); color:#06240f; font-weight:700; border:none; border-radius:8px; padding:.6rem .9rem; cursor:pointer; }
+        .btn.secondary { background: transparent; border:1px solid var(--border); color: var(--text); }
+        .help { color: var(--muted); font-size: .9rem; }
+        .inline { display:flex; gap:.75rem; align-items:center; flex-wrap:wrap; }
+        .divider { height:1px; background: var(--border); margin: 1rem 0; }
+        .file-input { display:none; }
+        .badge { display:inline-block; padding:.2rem .45rem; border:1px solid var(--border); border-radius:999px; background: var(--panel-2); color: var(--text); font-size:.75rem; }
+        .editor-container { position: relative; }
+        .toolbar { display:flex; gap:.5rem; margin-bottom:.5rem; }
+        .toolbar button { background: transparent; border:1px solid var(--border); color: var(--text); border-radius:6px; padding:.35rem .5rem; cursor:pointer; }
+        .toolbar button:hover { border-color: var(--text); }
+        .mode-note { color: var(--muted); font-size:.85rem; }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main class="content-wrapper">
+    <h1>Create a new post</h1>
+    <div class="card">
+        <form method="post" th:action="@{'/blog'}" onsubmit="syncEditorContent()">
+            <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <div class="row">
+                <div class="control">
+                    <label for="title">Title</label>
+                    <input id="title" name="title" type="text" placeholder="Post title" required />
+                </div>
+                <div class="control inline">
+                    <div>
+                        <label for="description">Description</label>
+                        <input id="description" name="description" type="text" placeholder="Your name" required/>
+                    </div>
+                    <div style="min-width:260px;">
+                        <label for="tags">Tags (comma separated)</label>
+                        <input id="tags" name="tags" type="text" placeholder="e.g. java, spring, tutorial" required/>
+                    </div>
+                </div>
+                <div class="control">
+                    <label>Content format</label>
+                    <div class="inline">
+                        <label class="badge"><input type="radio" name="format" value="MARKDOWN" checked onchange="switchMode()"> Markdown</label>
+                        <label class="badge"><input type="radio" name="format" value="HTML" onchange="switchMode()"> Raw HTML</label>
+                        <span class="mode-note" id="modeNote">Markdown with live preview. HTML blocks are allowed.</span>
+                    </div>
+                </div>
+
+                <div class="control editor-container">
+                    <div class="toolbar">
+                        <button type="button" onclick="insertImage()">Insert Image</button>
+                        <button type="button" onclick="insertCodeBlock()">Insert Code Block</button>
+                        <button type="button" onclick="promptEmbed()">Embed HTML/JS/CSS</button>
+                        <input class="file-input" id="imgFile" type="file" accept="image/*" onchange="handleImageFile(this)" />
+                    </div>
+                    <textarea id="content" name="content" rows="16" placeholder="Write your post..."></textarea>
+                </div>
+                <div class="divider"></div>
+                <div class="btns">
+                    <button class="btn" type="submit">Publish</button>
+                    <a class="btn secondary" href="/blog">Cancel</a>
+                </div>
+            </div>
+        </form>
+        <p class="help" style="margin-top:.75rem;">Tip: In HTML mode you can include script and style tags. In Markdown mode, you can still include raw HTML blocks.</p>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
+<script>
+    let easyMDE = null;
+    const textarea = document.getElementById('content');
+
+    function initMarkdown() {
+        if (!easyMDE) {
+            easyMDE = new EasyMDE({
+                element: textarea,
+                spellChecker: false,
+                autofocus: true,
+                autosave: { enabled: false },
+                renderingConfig: { singleLineBreaks: false, codeSyntaxHighlighting: true },
+                previewClass: 'editor-preview',
+                sideBySideFullscreen: false,
+                status: ["lines", "words", "cursor"],
+            });
+        }
+    }
+
+    function destroyMarkdown() {
+        if (easyMDE) {
+            // get current value then teardown
+            textarea.value = easyMDE.value();
+            easyMDE.cleanup();
+            easyMDE.toTextArea();
+            easyMDE = null;
+        }
+    }
+
+    function currentFormat() {
+        const v = document.querySelector('input[name="format"]:checked').value;
+        return v;
+    }
+
+    function switchMode() {
+        const v = currentFormat();
+        const note = document.getElementById('modeNote');
+        if (v === 'MARKDOWN') {
+            note.textContent = 'Markdown with live preview. HTML blocks are allowed.';
+            initMarkdown();
+        } else {
+            note.textContent = 'Raw HTML. Your HTML, JS and CSS will be embedded as-is.';
+            destroyMarkdown();
+        }
+    }
+
+    function syncEditorContent() {
+        if (easyMDE) {
+            textarea.value = easyMDE.value();
+        }
+    }
+
+    function insertAtCursor(text) {
+        if (easyMDE) {
+            const cm = easyMDE.codemirror;
+            cm.replaceSelection(text);
+            cm.focus();
+        } else {
+            const start = textarea.selectionStart || 0;
+            const end = textarea.selectionEnd || 0;
+            const val = textarea.value;
+            textarea.value = val.substring(0, start) + text + val.substring(end);
+            const pos = start + text.length;
+            textarea.selectionStart = textarea.selectionEnd = pos;
+            textarea.focus();
+        }
+    }
+
+    function insertImage() {
+        const inp = document.getElementById('imgFile');
+        inp.click();
+    }
+
+    function handleImageFile(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+            const dataUrl = e.target.result;
+            if (currentFormat() === 'MARKDOWN') {
+                insertAtCursor(`![${file.name}](${dataUrl})`);
+            } else {
+                insertAtCursor(`<img src="${dataUrl}" alt="${file.name}" />`);
+            }
+            input.value = '';
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function insertCodeBlock() {
+        if (currentFormat() === 'MARKDOWN') {
+            insertAtCursor("\n```\n// code here\n```\n");
+        } else {
+            insertAtCursor("\n<pre><code>// code here</code></pre>\n");
+        }
+    }
+
+    function promptEmbed() {
+        const snippet = prompt('Paste HTML/JS/CSS snippet to embed:');
+        if (!snippet) return;
+        if (currentFormat() === 'MARKDOWN') {
+            insertAtCursor("\n" + snippet + "\n");
+        } else {
+            insertAtCursor("\n" + snippet + "\n");
+        }
+    }
+
+    // initialize default mode
+    initMarkdown();
+</script>
+
+</body>
+</html>

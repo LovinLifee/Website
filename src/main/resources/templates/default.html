@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} ?: 'Default'">Default</title>
+    <style>
+        :root {
+            --bg: #1e3150;
+            --panel: #0f172a;
+            --panel-2: #111827;
+            --text: #e5e7eb;
+            --muted: #9ca3af;
+            --brand: #22c55e;
+            --border: #1f2937;
+            --link: #93c5fd;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        }
+
+        a {
+            color: var(--link);
+        }
+
+        .content-wrapper {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 20px;
+            min-height: 60vh;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main class="content-wrapper">
+    <!-- Use the decoupled content fragment with an inline body fragment -->
+    <div th:replace="~{fragments/content :: content(title=${pageTitle} ?: 'Default Layout', body=${::contentBody})}">
+        <div th:fragment="contentBody">
+            <div class="card">
+                <p>This is the default page composing header, content, and footer fragments.</p>
+                <p>You can use this as a base for new pages.</p>
+            </div>
+            <div class="tags" style="margin-top:1rem;" th:if="${allTags != null}">
+                <a class="tag-chip" th:each="t : ${allTags}" th:text="${t}" th:href="@{'/'(tag=${t})}">tag</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

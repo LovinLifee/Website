@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} ?: 'Blog'">Blog</title>
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main class="content-wrapper">
+    <h1>All blog posts</h1>
+    <p th:if="${message}" th:text="${message}" class="message"></p>
+
+    <div class="posts">
+        <article class="post-card" th:each="post : ${posts}">
+            <a class="post-title" th:text="${post.title}">Post title</a>
+            <div class="meta">
+                <span>Hayden Taylor</span>
+                <span>•</span>
+                <time th:text="${post.createdAtDisplay}">2025-01-01</time>
+            </div>
+            <p class="excerpt" th:text="${#strings.abbreviate(post.content, 220)}">Post excerpt...</p>
+            <div class="tags" th:if="${post.tags != null and #lists.size(post.tags) > 0}">
+                <a class="tag-chip small" th:each="t : ${post.tags}" th:text="${t}"
+                   th:href="@{'/'(tag=${t})}">tag</a>
+            </div>
+        </article>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<style>
+    :root { --bg:#0b0f14; --panel:#0f172a; --text:#e5e7eb; --muted:#9ca3af; --brand:#22c55e; --border:#1f2937; }
+    .content-wrapper { max-width: 1000px; margin: 2rem auto; padding: 0 20px; }
+    h1 { margin-bottom: 1rem; }
+    .message { color: #f87171; margin-bottom: 1rem; }
+    .posts { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+    .post-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; }
+    .post-title { display:block; font-size:1.25rem; font-weight:600; color:var(--text); text-decoration:none; margin-bottom:.25rem; }
+    .post-title:hover { color: var(--brand); text-decoration:none; }
+    .meta { color: var(--muted); font-size: .9rem; display:flex; gap:.5rem; margin-bottom:.5rem; }
+    .excerpt { opacity:.95; }
+    .tags { display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.5rem; }
+    a { color: #93c5fd; }
+    a:hover { text-decoration: underline; }
+    body { background: var(--bg); color: var(--text); }
+    * { box-sizing: border-box; }
+    code { background: rgba(255,255,255,0.05); padding: .1rem .3rem; border-radius: 4px; }
+    time { font-variant-numeric: tabular-nums; }
+</style>
+
+</body>
+</html>

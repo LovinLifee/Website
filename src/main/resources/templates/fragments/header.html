@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+
+<!-- Header Fragment -->
+<header th:fragment="header">
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">AvunaNet</a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/blog/new" sec:authorize="isAuthenticated()">New Post</a></li>
+                <li sec:authorize="!isAuthenticated()"><a href="#" onclick="openLoginModal(event)">Login</a></li>
+                <li sec:authorize="isAuthenticated()"><a href="#" onclick="logout(event)">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); align-items:center; justify-content:center; z-index:9999;">
+        <div class="modal-card" style="background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:1rem; width:min(420px, 92vw); position:relative; z-index:10000;">
+            <h2 style="margin-bottom:.5rem;">Sign in</h2>
+            <form id="loginForm">
+                <div style="margin-bottom:.5rem;">
+                    <label style="display:block;color:var(--muted);margin-bottom:.25rem;" for="login-username">Username</label>
+                    <input id="login-username" name="username" type="text" placeholder="admin" required style="width:100%; padding:.6rem .7rem; border-radius:8px; border:1px solid var(--border); background: var(--panel-2); color: var(--text);" />
+                </div>
+                <div style="margin-bottom:.75rem;">
+                    <label style="display:block;color:var(--muted);margin-bottom:.25rem;" for="login-password">Password</label>
+                    <input id="login-password" name="password" type="password" placeholder="admin" required style="width:100%; padding:.6rem .7rem; border-radius:8px; border:1px solid var(--border); background: var(--panel-2); color: var(--text);" />
+                </div>
+                <div id="loginError" style="color:#fca5a5; display:none; margin-bottom:.5rem;">Invalid credentials</div>
+                <div style="display:flex; gap:.5rem; justify-content:flex-end;">
+                    <button type="button" onclick="closeLoginModal()" style="background:transparent;border:1px solid var(--border);color:var(--text); padding:.5rem .75rem; border-radius:8px;">Cancel</button>
+                    <button type="submit" style="background:var(--brand);color:#06240f;border:none;padding:.5rem .75rem;border-radius:8px;font-weight:700;">Login</button>
+                </div>
+                <div style="color:var(--muted);font-size:.85rem;margin-top:.5rem;">Default: admin / admin</div>
+            </form>
+        </div>
+    </div>
+    <script>
+        function openLoginModal(e){
+            if(e) e.preventDefault();
+            const modal = document.getElementById('loginModal');
+            modal.style.display='flex';
+            document.body.classList.add('modal-open');
+            // close when clicking outside the card
+            modal.addEventListener('click', function onBgClick(ev){ if(ev.target === modal){ closeLoginModal(); } }, { once: true });
+            // close on Escape
+            window.addEventListener('keydown', function onEsc(ev){ if(ev.key === 'Escape'){ closeLoginModal(); } }, { once: true });
+            setTimeout(()=>document.getElementById('login-username').focus(), 10);
+        }
+        function closeLoginModal(){
+            document.getElementById('loginModal').style.display='none';
+            document.body.classList.remove('modal-open');
+        }
+        async function logout(e){ if(e) e.preventDefault(); await fetch('/api/logout',{method:'POST', credentials:'same-origin'}); window.location.reload(); }
+        (function(){
+            const form = document.getElementById('loginForm');
+            if(!form) return;
+            form.addEventListener('submit', async (ev)=>{
+                ev.preventDefault();
+                const data = new URLSearchParams();
+                data.append('username', document.getElementById('login-username').value);
+                data.append('password', document.getElementById('login-password').value);
+                const res = await fetch('/api/login', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: data.toString(), credentials:'same-origin' });
+                if(res.ok){ closeLoginModal(); window.location.reload(); } else { document.getElementById('loginError').style.display='block'; }
+            });
+        })();
+    </script>
+    <style>
+        :root {
+            /* Dark theme base */
+            --bg: #0b0f14;
+            --panel: #0f172a;
+            --panel-2: #111827;
+            --text: #e5e7eb;
+            --muted: #9ca3af;
+            --brand: #22c55e;
+            --border: #1f2937;
+            --link: #93c5fd;
+
+            /* Pastel accent palette reordered for vibrancy-first */
+            --chip1: 240, 171, 252;  /* fuchsia-300 */
+            --chip2: 253, 164, 175;  /* rose-300 */
+            --chip3: 253, 186, 116;  /* orange-300 */
+            --chip4: 252, 211, 77;   /* amber-300 */
+            --chip5: 190, 242, 100;  /* lime-300 */
+            --chip6: 110, 231, 183;  /* emerald-300 */
+            --chip7: 125, 211, 252;  /* sky-300 */
+            --chip8: 147, 197, 253;  /* blue-300 */
+            --chip9: 165, 180, 252;  /* indigo-300 */
+            --chip10: 196, 181, 253; /* violet-300 */
+        }
+
+        body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; line-height: 1.6; }
+        a { color: var(--link); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        .navbar { background-color: #0a0f1a; padding: 1rem 0; border-bottom: 1px solid var(--border); }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo { color: var(--text); font-size: 1.25rem; font-weight: 700; text-decoration: none; }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-links a { color: var(--text); text-decoration: none; transition: color 0.2s; }
+
+        .nav-links a:hover { color: var(--brand); }
+
+        /* Prevent background scroll when modal open */
+        body.modal-open { overflow: hidden; }
+
+        /* Global tag styles with pastel accents cycling to contrast adjacent tags */
+        .tags .tag-chip, .tags-bar .tag-chip, .tag-chip {
+            --chip-fg: var(--text);
+            --chip-bg: var(--panel-2);
+            --chip-br: var(--border);
+            display:inline-block;
+            padding:.25rem .5rem;
+            border:1px solid var(--chip-br);
+            border-radius:999px;
+            background: var(--chip-bg);
+            color: var(--chip-fg);
+            font-size:.85rem;
+            line-height: 1.2;
+            transition: border-color .15s ease, color .15s ease, background-color .15s ease, box-shadow .15s ease;
+        }
+        .tags .tag-chip.small, .tags-bar .tag-chip.small { font-size:.75rem; padding:.15rem .45rem; opacity:.98; }
+        .tags .tag-chip:hover, .tags-bar .tag-chip:hover, .tag-chip:hover { text-decoration:none; border-color: var(--chip-fg); color: var(--chip-fg); box-shadow: 0 0 0 2px rgba(255,255,255,0.02), 0 0 0 3px currentColor; }
+        .tags .tag-chip:focus-visible, .tags-bar .tag-chip:focus-visible, .tag-chip:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(255,255,255,0.06), 0 0 0 4px currentColor; }
+        .tags .tag-chip.active, .tags-bar .tag-chip.active, .tag-chip.active { color: var(--chip-fg); border-color: var(--chip-fg); box-shadow: 0 0 0 2px rgba(255,255,255,0.04), 0 0 0 2px currentColor; }
+
+        /* 10-color cycle so neighbors contrast; applies to tag lists and tag bar */
+        .tags .tag-chip:nth-of-type(10n+1), .tags-bar .tag-chip:not(:first-of-type):nth-of-type(10n+1) { --chip-fg: rgb(var(--chip1));  --chip-bg: rgba(var(--chip1), .14);  --chip-br: rgba(var(--chip1), .42); }
+        .tags .tag-chip:nth-of-type(10n+2), .tags-bar .tag-chip:not(:first-of-type):nth-of-type(10n+2) { --chip-fg: rgb(var(--chip2));  --chip-bg: rgba(var(--chip2), .14);  --chip-br: rgba(var(--chip2), .42); }
+        .tags .tag-chip:nth-of-type(10n+3), .tags-bar .tag-chip:not(:first-of-type):nth-of-type(10n+3) { --chip-fg: rgb(var(--chip3));  --chip-bg: rgba(var(--chip3), .14);  --chip-br: rgba(var(--chip3), .42); }
+        .tags .tag-chip:nth-of-type(10n+4), .tags-bar .tag-chip:not(:first-of-type):nth-of-type(10n+4) { --chip-fg: rgb(var(--chip4));  --chip-bg: rgba(var(--chip4), .14);  --chip-br: rgba(var(--chip4), .42); }
+        .tags .tag-chip:nth-of-type(10n+5), .tags-bar .tag-chip:not(:first-of-type):nth-of-type(10n+5) { --chip-fg: rgb(var(--chip5));  --chip-bg: rgba(var(--chip5), .14);  --chip-br: rgba(var(--chip5), .42); }
+        .tags .tag-chip:nth-of-type(10n+6), .tags-bar .tag-chip:not(:first-of-type):nth-of-type(10n+6) { --chip-fg: rgb(var(--chip6));  --chip-bg: rgba(var(--chip6), .14);  --chip-br: rgba(var(--chip6), .42); }
+        .tags .tag-chip:nth-of-type(10n+7), .tags-bar .tag-chip:not(:first-of-type):nth-of-type(10n+7) { --chip-fg: rgb(var(--chip7));  --chip-bg: rgba(var(--chip7), .14);  --chip-br: rgba(var(--chip7), .42); }
+        .tags .tag-chip:nth-of-type(10n+8), .tags-bar .tag-chip:not(:first-of-type):nth-of-type(10n+8) { --chip-fg: rgb(var(--chip8));  --chip-bg: rgba(var(--chip8), .14);  --chip-br: rgba(var(--chip8), .42); }
+        .tags .tag-chip:nth-of-type(10n+9), .tags-bar .tag-chip:not(:first-of-type):nth-of-type(10n+9) { --chip-fg: rgb(var(--chip9));  --chip-bg: rgba(var(--chip9), .14);  --chip-br: rgba(var(--chip9), .42); }
+        .tags .tag-chip:nth-of-type(10n+10), .tags-bar .tag-chip:not(:first-of-type):nth-of-type(10n+10) { --chip-fg: rgb(var(--chip10)); --chip-bg: rgba(var(--chip10), .14); --chip-br: rgba(var(--chip10), .42); }
+
+        /* Keep "All" filter neutral and give it a subtle active state */
+        .tags-bar > a.tag-chip:first-of-type { --chip-fg: var(--text); --chip-bg: var(--panel-2); --chip-br: var(--border); }
+        .tags-bar > a.tag-chip:first-of-type.active { background: rgba(255,255,255,0.06); border-color: var(--text); }
+    </style>
+</header>
+
+</body>
+</html>

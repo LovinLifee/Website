@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+
+<!-- Content Fragment -->
+<main th:fragment="content(title, body)">
+    <div class="content-wrapper">
+        <h1 th:text="${title}">Page Title</h1>
+        <div th:replace="${body}"></div>
+    </div>
+    <style>
+        .content-wrapper { max-width: 1000px; margin: 2rem auto; padding: 0 20px; min-height: 60vh; }
+        .content-wrapper h1 { color: var(--text); margin-bottom: 1.5rem; }
+    </style>
+    </main>
+
+</body>
+</html>

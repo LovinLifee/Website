@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} ?: 'Post'">Post</title>
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<article class="content-wrapper post">
+    <a class="back" href="/blog">← Back to all posts</a>
+    <h1 th:text="${post.title}">Post title</h1>
+    <div class="meta">
+        <span>Hayden Taylor</span>
+        <span>•</span>
+        <time th:text="${post.createdAtDisplay}">2026-01-01</time>
+    </div>
+    <div class="tags" th:if="${post.tags != null and #lists.size(post.tags) > 0}">
+        <a class="tag-chip small" th:each="t : ${post.tags}" th:text="${t}"
+           th:href="@{'/'(tag=${t})}">tag</a>
+    </div>
+    <div class="content" th:utext="${contentHtml}">
+        Post content...
+    </div>
+</article>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<style>
+    :root { --bg:#0b0f14; --panel:#0f172a; --text:#e5e7eb; --muted:#9ca3af; --brand:#22c55e; --border:#1f2937; }
+    body { background: var(--bg); color: var(--text); }
+    .content-wrapper { max-width: 800px; margin: 2rem auto; padding: 0 20px; }
+    .post { background: transparent; }
+    h1 { font-size: 2rem; margin-bottom: .25rem; }
+    .meta { color: var(--muted); margin-bottom: 1rem; display:flex; gap:.5rem; }
+    .content { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; line-height: 1.8; }
+    .back { display:inline-block; margin-bottom: .75rem; color: #93c5fd; text-decoration: none; }
+    .back:hover { text-decoration: underline; }
+    time { font-variant-numeric: tabular-nums; }
+    * { box-sizing: border-box; }
+    a { color: #93c5fd; }
+    a:hover { text-decoration: underline; }
+    code { background: rgba(255,255,255,0.05); padding: .1rem .3rem; border-radius: 4px; }
+    pre { background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px; overflow:auto; }
+    pre code { background: transparent; padding: 0; }
+    .content p { margin-bottom: 1rem; }
+    .tags { display:flex; gap:.4rem; flex-wrap:wrap; margin: .25rem 0 1rem 0; }
+</style>
+
+</body>
+</html>
